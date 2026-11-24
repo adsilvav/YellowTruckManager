@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.example.yellowtruckmanager.ui.screens.LoginScreen
 import com.example.yellowtruckmanager.ui.screens.MenuPrincipalScreen
+import com.example.yellowtruckmanager.ui.screens.ProductosInsumosScreen
 import com.example.yellowtruckmanager.ui.theme.YellowTruckManagerTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,8 +23,8 @@ class MainActivity : ComponentActivity() {
 
             YellowTruckManagerTheme {
 
-                var sesionIniciada by remember {
-                    mutableStateOf(false)
+                var pantallaActual by remember {
+                    mutableStateOf("login")
                 }
 
                 Surface(
@@ -31,46 +32,63 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
 
-                    if (sesionIniciada) {
+                    when (pantallaActual) {
 
-                        MenuPrincipalScreen(
+                        // PANTALLA DE INICIO DE SESIÓN
 
-                            onProductos = {
-                                Toast.makeText(
-                                    this@MainActivity,
-                                    "Productos e insumos",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            },
+                        "login" -> {
 
-                            onRegistrarMantencion = {
-                                Toast.makeText(
-                                    this@MainActivity,
-                                    "Registrar mantenciones",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            },
+                            LoginScreen(
+                                onIngresar = {
+                                    pantallaActual = "menu"
+                                }
+                            )
+                        }
 
-                            onHistorial = {
-                                Toast.makeText(
-                                    this@MainActivity,
-                                    "Historial de mantenciones",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            },
+                        // MENÚ PRINCIPAL
 
-                            onCerrarSesion = {
-                                sesionIniciada = false
-                            }
-                        )
+                        "menu" -> {
 
-                    } else {
+                            MenuPrincipalScreen(
 
-                        LoginScreen(
-                            onIngresar = {
-                                sesionIniciada = true
-                            }
-                        )
+                                onProductos = {
+                                    pantallaActual = "productos"
+                                },
+
+                                onRegistrarMantencion = {
+
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Registrar mantenciones",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                },
+
+                                onHistorial = {
+
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Historial de mantenciones",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                },
+
+                                onCerrarSesion = {
+                                    pantallaActual = "login"
+                                }
+                            )
+                        }
+
+                        // PRODUCTOS E INSUMOS
+
+                        "productos" -> {
+
+                            ProductosInsumosScreen(
+                                onVolver = {
+                                    pantallaActual = "menu"
+                                }
+                            )
+                        }
                     }
                 }
             }
