@@ -2,11 +2,9 @@ package com.example.yellowtruckmanager.data.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-
 import com.example.yellowtruckmanager.data.dao.EquipoDao
 import com.example.yellowtruckmanager.data.dao.MantencionDao
 import com.example.yellowtruckmanager.data.dao.ProductoInsumoDao
-
 import com.example.yellowtruckmanager.data.entity.Equipo
 import com.example.yellowtruckmanager.data.entity.Mantencion
 import com.example.yellowtruckmanager.data.entity.ProductoInsumo
@@ -17,7 +15,7 @@ import com.example.yellowtruckmanager.data.entity.ProductoInsumo
         Mantencion::class,
         ProductoInsumo::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
