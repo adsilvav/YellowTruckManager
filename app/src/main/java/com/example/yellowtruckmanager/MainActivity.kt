@@ -1,13 +1,16 @@
 package com.example.yellowtruckmanager
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.example.yellowtruckmanager.ui.screens.LoginScreen
+import com.example.yellowtruckmanager.ui.screens.MenuPrincipalScreen
 import com.example.yellowtruckmanager.ui.theme.YellowTruckManagerTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,20 +19,59 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
+
             YellowTruckManagerTheme {
+
+                var sesionIniciada by remember {
+                    mutableStateOf(false)
+                }
 
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
 
-                    LoginScreen(
-                        onIngresar = {
-                            // Conectaremos el menú principal
-                            // en el siguiente paso.
-                        }
-                    )
+                    if (sesionIniciada) {
 
+                        MenuPrincipalScreen(
+
+                            onProductos = {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "Productos e insumos",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+
+                            onRegistrarMantencion = {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "Registrar mantenciones",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+
+                            onHistorial = {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "Historial de mantenciones",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+
+                            onCerrarSesion = {
+                                sesionIniciada = false
+                            }
+                        )
+
+                    } else {
+
+                        LoginScreen(
+                            onIngresar = {
+                                sesionIniciada = true
+                            }
+                        )
+                    }
                 }
             }
         }
