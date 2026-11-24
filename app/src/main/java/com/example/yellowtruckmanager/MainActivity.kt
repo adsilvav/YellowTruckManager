@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import com.example.yellowtruckmanager.ui.screens.LoginScreen
 import com.example.yellowtruckmanager.ui.screens.MenuPrincipalScreen
 import com.example.yellowtruckmanager.ui.screens.ProductosInsumosScreen
+import com.example.yellowtruckmanager.ui.screens.RegistrarMantencionScreen
 import com.example.yellowtruckmanager.ui.theme.YellowTruckManagerTheme
 
 class MainActivity : ComponentActivity() {
@@ -56,16 +57,10 @@ class MainActivity : ComponentActivity() {
                                 },
 
                                 onRegistrarMantencion = {
-
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        "Registrar mantenciones",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    pantallaActual = "registrar"
                                 },
 
                                 onHistorial = {
-
                                     Toast.makeText(
                                         this@MainActivity,
                                         "Historial de mantenciones",
@@ -84,6 +79,17 @@ class MainActivity : ComponentActivity() {
                         "productos" -> {
 
                             ProductosInsumosScreen(
+                                onVolver = {
+                                    pantallaActual = "menu"
+                                }
+                            )
+                        }
+
+                        // REGISTRAR MANTENCIONES
+
+                        "registrar" -> {
+
+                            RegistrarMantencionScreen(
                                 onVolver = {
                                     pantallaActual = "menu"
                                 }
