@@ -13,6 +13,7 @@ import com.example.yellowtruckmanager.ui.screens.LoginScreen
 import com.example.yellowtruckmanager.ui.screens.MenuPrincipalScreen
 import com.example.yellowtruckmanager.ui.screens.ProductosInsumosScreen
 import com.example.yellowtruckmanager.ui.screens.RegistrarMantencionScreen
+import com.example.yellowtruckmanager.ui.screens.HistorialMantencionesScreen
 import com.example.yellowtruckmanager.ui.theme.YellowTruckManagerTheme
 
 class MainActivity : ComponentActivity() {
@@ -61,11 +62,7 @@ class MainActivity : ComponentActivity() {
                                 },
 
                                 onHistorial = {
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        "Historial de mantenciones",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    pantallaActual = "historial"
                                 },
 
                                 onCerrarSesion = {
@@ -92,6 +89,27 @@ class MainActivity : ComponentActivity() {
                             RegistrarMantencionScreen(
                                 onVolver = {
                                     pantallaActual = "menu"
+                                }
+                            )
+                        }
+
+                        // HISTORIAL DE MANTENCIONES
+
+                        "historial" -> {
+
+                            HistorialMantencionesScreen(
+
+                                onVolver = {
+                                    pantallaActual = "menu"
+                                },
+
+                                onVerDetalle = { idMantencion ->
+
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Detalle de mantención N° $idMantencion",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             )
                         }
