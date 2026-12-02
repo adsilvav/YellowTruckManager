@@ -1,7 +1,6 @@
 package com.example.yellowtruckmanager
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +13,9 @@ import com.example.yellowtruckmanager.ui.screens.MenuPrincipalScreen
 import com.example.yellowtruckmanager.ui.screens.ProductosInsumosScreen
 import com.example.yellowtruckmanager.ui.screens.RegistrarMantencionScreen
 import com.example.yellowtruckmanager.ui.screens.HistorialMantencionesScreen
+import com.example.yellowtruckmanager.ui.screens.DetalleMantencionScreen
 import com.example.yellowtruckmanager.ui.theme.YellowTruckManagerTheme
+import com.example.yellowtruckmanager.data.database.DatosPrueba
 
 class MainActivity : ComponentActivity() {
 
@@ -25,8 +26,18 @@ class MainActivity : ComponentActivity() {
 
             YellowTruckManagerTheme {
 
+                // CARGA TEMPORAL DE CAMIONES DE PRUEBA
+
+                LaunchedEffect(Unit) {
+                    DatosPrueba.cargarEquipos(this@MainActivity)
+                }
+
                 var pantallaActual by remember {
                     mutableStateOf("login")
+                }
+
+                var idMantencionSeleccionada by remember {
+                    mutableStateOf(0)
                 }
 
                 Surface(
@@ -36,7 +47,7 @@ class MainActivity : ComponentActivity() {
 
                     when (pantallaActual) {
 
-                        // PANTALLA DE INICIO DE SESIÓN
+                        // 1. INICIO DE SESIÓN
 
                         "login" -> {
 
@@ -47,7 +58,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // MENÚ PRINCIPAL
+                        // 2. MENÚ PRINCIPAL
 
                         "menu" -> {
 
@@ -71,7 +82,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // PRODUCTOS E INSUMOS
+                        // 3. PRODUCTOS E INSUMOS
 
                         "productos" -> {
 
@@ -82,7 +93,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // REGISTRAR MANTENCIONES
+                        // 4. REGISTRAR MANTENCIONES
 
                         "registrar" -> {
 
@@ -93,7 +104,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // HISTORIAL DE MANTENCIONES
+                        // 5. HISTORIAL DE MANTENCIONES
 
                         "historial" -> {
 
@@ -105,11 +116,22 @@ class MainActivity : ComponentActivity() {
 
                                 onVerDetalle = { idMantencion ->
 
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        "Detalle de mantención N° $idMantencion",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    idMantencionSeleccionada = idMantencion
+                                    pantallaActual = "detalle"
+                                }
+                            )
+                        }
+
+                        // 6. DETALLE DE MANTENCIÓN
+
+                        "detalle" -> {
+
+                            DetalleMantencionScreen(
+
+                                idMantencion = idMantencionSeleccionada,
+
+                                onVolver = {
+                                    pantallaActual = "historial"
                                 }
                             )
                         }

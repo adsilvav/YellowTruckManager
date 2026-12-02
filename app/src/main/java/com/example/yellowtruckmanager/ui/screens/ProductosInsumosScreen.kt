@@ -22,6 +22,9 @@ import com.example.yellowtruckmanager.R
 import androidx.compose.ui.platform.LocalContext
 import com.example.yellowtruckmanager.data.database.DatabaseProvider
 import com.example.yellowtruckmanager.data.entity.ProductoInsumo
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 // COLORES CORPORATIVOS
 
@@ -34,10 +37,12 @@ private val GrisCatalogo = Color(0xFF626762)
 // MODELO TEMPORAL DEL CATÁLOGO
 
 private data class ArticuloCatalogo(
+    val idProducto: Int,
     val codigo: String,
     val nombre: String,
     val tipo: String,
-    val categoria: String
+    val categoria: String,
+    val descripcion: String
 )
 
 // PANTALLA PRODUCTOS E INSUMOS
@@ -48,6 +53,28 @@ fun ProductosInsumosScreen(
 ) {
 
     val context = LocalContext.current
+
+    var mostrarFormulario by remember {
+        mutableStateOf(false)
+    }
+
+    var productoParaEditar by remember {
+        mutableStateOf<ArticuloCatalogo?>(null)
+    }
+
+    var productoParaEliminar by remember {
+        mutableStateOf<ArticuloCatalogo?>(null)
+    }
+
+    val scope = rememberCoroutineScope()
+
+    var mensajeFormulario by remember {
+        mutableStateOf("")
+    }
+
+    var guardandoProducto by remember {
+        mutableStateOf(false)
+    }
 
     val database = remember(context) {
         DatabaseProvider.getDatabase(context)
@@ -84,10 +111,12 @@ fun ProductosInsumosScreen(
     val articulos = remember(productosGuardados) {
         productosGuardados.map { producto ->
             ArticuloCatalogo(
+                idProducto = producto.idProducto,
                 codigo = producto.codigo.orEmpty(),
                 nombre = producto.nombre,
                 tipo = producto.tipo,
-                categoria = producto.categoria
+                categoria = producto.categoria,
+                descripcion = producto.descripcion
             )
         }
     }
@@ -187,9 +216,51 @@ fun ProductosInsumosScreen(
                     .clip(RoundedCornerShape(10.dp))
                     .background(AmarilloCatalogo)
             )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // BOTÓN VOLVER AL MENÚ
+            OutlinedButton(
+                onClick = onVolver,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Color.White),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = Color.White
+                )
+            ) {
+                Text("← VOLVER AL MENÚ")
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+// BOTÓN AGREGAR PRODUCTO O INSUMO
+            Button(
+                onClick = {
+                    mostrarFormulario = true
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AmarilloCatalogo,
+                    contentColor = NegroCatalogo
+                )
+            ) {
+                Text(
+                    text = "+ AGREGAR PRODUCTO O INSUMO",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
         }
 
-        // CONTENIDO DEL CATÁLOGO
+// CONTENIDO DEL CATÁLOGO
 
         LazyColumn(
             modifier = Modifier
@@ -340,11 +411,17 @@ fun ProductosInsumosScreen(
 
             items(
                 items = articulosFiltrados,
-                key = { it.codigo }
+                key = { it.idProducto }
             ) { articulo ->
 
                 TarjetaArticulo(
-                    articulo = articulo
+                    articulo = articulo,
+                    onEditar = {
+                        productoParaEditar = articulo
+                    },
+                    onEliminar = {
+                        productoParaEliminar = articulo
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -383,6 +460,437 @@ fun ProductosInsumosScreen(
             }
         }
     }
+
+    if (mostrarFormulario) {
+
+        var codigo by remember { mutableStateOf("") }
+        var nombre by remember { mutableStateOf("") }
+        var categoria by remember { mutableStateOf("") }
+        var descripcion by remember { mutableStateOf("") }
+        var tipo by remember { mutableStateOf("Producto") }
+
+        AlertDialog(
+            onDismissRequest = {
+                if (!guardandoProducto) {
+                    mostrarFormulario = false
+                    mensajeFormulario = ""
+                }
+            },
+
+            title = {
+                Text("Agregar producto o insumo")
+            },
+
+            text = {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 450.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+
+                    OutlinedTextField(
+                        value = codigo,
+                        onValueChange = { codigo = it },
+                        label = { Text("Código") },
+                        singleLine = true
+                    )
+
+                    OutlinedTextField(
+                        value = nombre,
+                        onValueChange = { nombre = it },
+                        label = { Text("Nombre") },
+                        singleLine = true
+                    )
+
+                    Text("Tipo de artículo")
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = tipo == "Producto",
+                            onClick = { tipo = "Producto" }
+                        )
+                        Text("Producto")
+
+                        RadioButton(
+                            selected = tipo == "Insumo",
+                            onClick = { tipo = "Insumo" }
+                        )
+                        Text("Insumo")
+                    }
+
+                    OutlinedTextField(
+                        value = categoria,
+                        onValueChange = { categoria = it },
+                        label = { Text("Categoría") },
+                        singleLine = true
+                    )
+
+                    OutlinedTextField(
+                        value = descripcion,
+                        onValueChange = { descripcion = it },
+                        label = { Text("Descripción") },
+                        minLines = 2
+                    )
+
+                    if (mensajeFormulario.isNotEmpty()) {
+                        Text(
+                            text = mensajeFormulario,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+
+            confirmButton = {
+                Button(
+                    enabled = !guardandoProducto,
+                    onClick = {
+
+                        val codigoLimpio = codigo.trim()
+                        val nombreLimpio = nombre.trim()
+                        val categoriaLimpia = categoria.trim()
+                        val descripcionLimpia = descripcion.trim()
+
+                        if (
+                            codigoLimpio.isEmpty() ||
+                            nombreLimpio.isEmpty() ||
+                            categoriaLimpia.isEmpty() ||
+                            descripcionLimpia.isEmpty()
+                        ) {
+                            mensajeFormulario =
+                                "Completa todos los campos."
+                        } else {
+
+                            guardandoProducto = true
+                            mensajeFormulario = ""
+
+                            scope.launch {
+                                try {
+                                    productoDao.insertarProducto(
+                                        ProductoInsumo(
+                                            codigo = codigoLimpio,
+                                            nombre = nombreLimpio,
+                                            tipo = tipo,
+                                            categoria = categoriaLimpia,
+                                            descripcion = descripcionLimpia
+                                        )
+                                    )
+
+                                    mostrarFormulario = false
+                                    mensajeFormulario = ""
+
+                                    // Mostrar todos los artículos,
+                                    // incluyendo el nuevo registro.
+                                    busqueda = ""
+                                    consulta = ""
+                                    filtroSeleccionado = "Todos"
+
+                                } catch (e: Exception) {
+                                    mensajeFormulario =
+                                        "No se pudo guardar. Revisa que el código no esté repetido."
+                                } finally {
+                                    guardandoProducto = false
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text(
+                        if (guardandoProducto) "Guardando..."
+                        else "GUARDAR"
+                    )
+                }
+            },
+
+            dismissButton = {
+                TextButton(
+                    enabled = !guardandoProducto,
+                    onClick = {
+                        mostrarFormulario = false
+                        mensajeFormulario = ""
+                    }
+                ) {
+                    Text("CANCELAR")
+                }
+            }
+        )
+    }
+
+    // VENTANA PARA CONFIRMAR ELIMINACIÓN
+    productoParaEliminar?.let { articulo ->
+
+        var eliminando by remember {
+            mutableStateOf(false)
+        }
+
+        var errorEliminar by remember {
+            mutableStateOf("")
+        }
+
+        AlertDialog(
+            onDismissRequest = {
+                if (!eliminando) {
+                    productoParaEliminar = null
+                }
+            },
+
+            title = {
+                Text("Eliminar producto o insumo")
+            },
+
+            text = {
+                Column {
+                    Text(
+                        "¿Estás seguro de eliminar '${articulo.nombre}'?"
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text("Esta acción no se puede deshacer.")
+
+                    if (errorEliminar.isNotEmpty()) {
+                        Text(
+                            text = errorEliminar,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+
+
+            },
+
+            confirmButton = {
+                Button(
+                    enabled = !eliminando,
+                    onClick = {
+                        eliminando = true
+                        errorEliminar = ""
+
+                        scope.launch {
+                            try {
+                                val producto =
+                                    productoDao.obtenerProductoPorId(
+                                        articulo.idProducto
+                                    )
+
+                                if (producto != null) {
+                                    productoDao.eliminarProducto(producto)
+                                    productoParaEliminar = null
+                                } else {
+                                    errorEliminar =
+                                        "El producto ya no existe."
+                                }
+
+                            } catch (e: Exception) {
+                                errorEliminar =
+                                    "No se pudo eliminar el producto."
+                            } finally {
+                                eliminando = false
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFB3261E)
+                    )
+                ) {
+                    Text(
+                        if (eliminando) "ELIMINANDO..."
+                        else "ELIMINAR"
+                    )
+                }
+            },
+
+            dismissButton = {
+                TextButton(
+                    enabled = !eliminando,
+                    onClick = {
+                        productoParaEliminar = null
+                    }
+                ) {
+                    Text("CANCELAR")
+                }
+            }
+        )
+    }
+
+
+    // FORMULARIO PARA EDITAR PRODUCTOS E INSUMOS
+    productoParaEditar?.let { articulo ->
+
+        var codigo by remember(articulo.idProducto) {
+            mutableStateOf(articulo.codigo)
+        }
+        var nombre by remember(articulo.idProducto) {
+            mutableStateOf(articulo.nombre)
+        }
+        var tipo by remember(articulo.idProducto) {
+            mutableStateOf(articulo.tipo)
+        }
+        var categoria by remember(articulo.idProducto) {
+            mutableStateOf(articulo.categoria)
+        }
+        var descripcion by remember(articulo.idProducto) {
+            mutableStateOf(articulo.descripcion)
+        }
+        var errorEditar by remember(articulo.idProducto) {
+            mutableStateOf("")
+        }
+        var guardandoEdicion by remember(articulo.idProducto) {
+            mutableStateOf(false)
+        }
+
+        AlertDialog(
+            onDismissRequest = {
+                if (!guardandoEdicion) {
+                    productoParaEditar = null
+                }
+            },
+            title = {
+                Text("Editar producto o insumo")
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 450.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = codigo,
+                        onValueChange = { codigo = it },
+                        label = { Text("Código") },
+                        singleLine = true
+                    )
+
+                    OutlinedTextField(
+                        value = nombre,
+                        onValueChange = { nombre = it },
+                        label = { Text("Nombre") },
+                        singleLine = true
+                    )
+
+                    Text("Tipo de artículo")
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = tipo == "Producto",
+                            onClick = { tipo = "Producto" }
+                        )
+                        Text("Producto")
+
+                        RadioButton(
+                            selected = tipo == "Insumo",
+                            onClick = { tipo = "Insumo" }
+                        )
+                        Text("Insumo")
+                    }
+
+                    OutlinedTextField(
+                        value = categoria,
+                        onValueChange = { categoria = it },
+                        label = { Text("Categoría") },
+                        singleLine = true
+                    )
+
+                    OutlinedTextField(
+                        value = descripcion,
+                        onValueChange = { descripcion = it },
+                        label = { Text("Descripción") },
+                        minLines = 2
+                    )
+
+                    if (errorEditar.isNotEmpty()) {
+                        Text(
+                            text = errorEditar,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !guardandoEdicion,
+                    onClick = {
+                        val codigoLimpio = codigo.trim()
+                        val nombreLimpio = nombre.trim()
+                        val categoriaLimpia = categoria.trim()
+                        val descripcionLimpia = descripcion.trim()
+
+                        if (
+                            codigoLimpio.isEmpty() ||
+                            nombreLimpio.isEmpty() ||
+                            categoriaLimpia.isEmpty() ||
+                            descripcionLimpia.isEmpty()
+                        ) {
+                            errorEditar = "Completa todos los campos."
+                        } else {
+                            guardandoEdicion = true
+                            errorEditar = ""
+
+                            scope.launch {
+                                try {
+                                    val productoActual =
+                                        productoDao.obtenerProductoPorId(
+                                            articulo.idProducto
+                                        )
+
+                                    if (productoActual != null) {
+                                        productoDao.actualizarProducto(
+                                            productoActual.copy(
+                                                codigo = codigoLimpio,
+                                                nombre = nombreLimpio,
+                                                tipo = tipo,
+                                                categoria = categoriaLimpia,
+                                                descripcion = descripcionLimpia
+                                            )
+                                        )
+
+                                        productoParaEditar = null
+                                        busqueda = ""
+                                        consulta = ""
+                                        filtroSeleccionado = "Todos"
+                                    } else {
+                                        errorEditar =
+                                            "El producto ya no existe."
+                                    }
+                                } catch (e: Exception) {
+                                    errorEditar =
+                                        "No se pudo actualizar. Revisa que el código no esté repetido."
+                                } finally {
+                                    guardandoEdicion = false
+                                }
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AmarilloCatalogo,
+                        contentColor = NegroCatalogo
+                    )
+                ) {
+                    Text(
+                        if (guardandoEdicion) "GUARDANDO..."
+                        else "GUARDAR CAMBIOS"
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !guardandoEdicion,
+                    onClick = {
+                        productoParaEditar = null
+                    }
+                ) {
+                    Text("CANCELAR")
+                }
+            }
+        )
+    }
+
 }
 
 // COMPONENTE BOTÓN DE FILTRO
@@ -437,9 +945,10 @@ private fun FiltroArticulo(
 
 @Composable
 private fun TarjetaArticulo(
-    articulo: ArticuloCatalogo
+    articulo: ArticuloCatalogo,
+    onEditar: () -> Unit,
+    onEliminar: () -> Unit
 ) {
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -453,14 +962,9 @@ private fun TarjetaArticulo(
             color = BordeCatalogo
         )
     ) {
-
         Column(
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 15.dp
-            )
+            modifier = Modifier.padding(16.dp)
         ) {
-
             Text(
                 text = articulo.nombre,
                 color = NegroCatalogo,
@@ -475,6 +979,38 @@ private fun TarjetaArticulo(
                 color = GrisCatalogo,
                 fontSize = 12.sp
             )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Button(
+                    onClick = onEditar,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AmarilloCatalogo,
+                        contentColor = NegroCatalogo
+                    )
+                ) {
+                    Text("EDITAR")
+                }
+
+                OutlinedButton(
+                    onClick = onEliminar,
+                    modifier = Modifier.weight(1f),
+                    border = BorderStroke(
+                        1.dp,
+                        Color(0xFFB3261E)
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color(0xFFB3261E)
+                    )
+                ) {
+                    Text("ELIMINAR")
+                }
+            }
         }
     }
 }

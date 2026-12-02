@@ -6,6 +6,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.yellowtruckmanager.data.entity.ProductoInsumo
 import kotlinx.coroutines.flow.Flow
+import androidx.room.Update
+import androidx.room.Delete
 
 @Dao
 interface ProductoInsumoDao {
@@ -38,4 +40,10 @@ interface ProductoInsumoDao {
         LIMIT 1
     """)
     suspend fun obtenerProductoPorId(id: Int): ProductoInsumo?
+
+    @Update
+    suspend fun actualizarProducto(producto: ProductoInsumo)
+
+    @Delete
+    suspend fun eliminarProducto(producto: ProductoInsumo)
 }
