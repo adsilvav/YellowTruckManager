@@ -1,3 +1,4 @@
+
 package com.example.yellowtruckmanager.data.entity
 
 import androidx.room.ColumnInfo
@@ -26,5 +27,9 @@ data class ProductoInsumo(
     val codigo: String? = null,
 
     @ColumnInfo(defaultValue = "'Sin clasificar'")
-    val tipo: String = "Sin clasificar"
+    val tipo: String = "Sin clasificar",
+
+    // CANTIDAD DISPONIBLE EN INVENTARIO
+    @ColumnInfo(defaultValue = "0")
+    val cantidad: Int = 0
 )

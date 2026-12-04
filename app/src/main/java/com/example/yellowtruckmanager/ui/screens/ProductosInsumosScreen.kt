@@ -25,6 +25,8 @@ import com.example.yellowtruckmanager.data.entity.ProductoInsumo
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 // COLORES CORPORATIVOS
 
@@ -42,7 +44,8 @@ private data class ArticuloCatalogo(
     val nombre: String,
     val tipo: String,
     val categoria: String,
-    val descripcion: String
+    val descripcion: String,
+    val cantidad: Int
 )
 
 // PANTALLA PRODUCTOS E INSUMOS
@@ -106,7 +109,7 @@ fun ProductosInsumosScreen(
         onVolver()
     }
 
-// CATÁLOGO DESDE LA BASE DE DATOS ROOM
+    // CATÁLOGO DESDE LA BASE DE DATOS ROOM
 
     val articulos = remember(productosGuardados) {
         productosGuardados.map { producto ->
@@ -116,7 +119,8 @@ fun ProductosInsumosScreen(
                 nombre = producto.nombre,
                 tipo = producto.tipo,
                 categoria = producto.categoria,
-                descripcion = producto.descripcion
+                descripcion = producto.descripcion,
+                cantidad = producto.cantidad
             )
         }
     }
@@ -148,9 +152,7 @@ fun ProductosInsumosScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(FondoCatalogo)
-    ) {
-
-        // ENCABEZADO PRINCIPAL
+    ) {  // ENCABEZADO PRINCIPAL
 
         Column(
             modifier = Modifier
@@ -166,14 +168,12 @@ fun ProductosInsumosScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
-            ) {
-
-                Text(
-                    text = "YELLOW TRUCK",
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
+            ) { Text(
+                text = "YELLOW TRUCK",
+                color = Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
 
                 Spacer(modifier = Modifier.width(40.dp))
 
@@ -235,7 +235,7 @@ fun ProductosInsumosScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-// BOTÓN AGREGAR PRODUCTO O INSUMO
+            // BOTÓN AGREGAR PRODUCTO O INSUMO
             Button(
                 onClick = {
                     mostrarFormulario = true
@@ -260,7 +260,7 @@ fun ProductosInsumosScreen(
 
         }
 
-// CONTENIDO DEL CATÁLOGO
+        // CONTENIDO DEL CATÁLOGO
 
         LazyColumn(
             modifier = Modifier
@@ -468,6 +468,7 @@ fun ProductosInsumosScreen(
         var categoria by remember { mutableStateOf("") }
         var descripcion by remember { mutableStateOf("") }
         var tipo by remember { mutableStateOf("Producto") }
+        var cantidad by remember { mutableStateOf("") }
 
         AlertDialog(
             onDismissRequest = {
@@ -529,6 +530,16 @@ fun ProductosInsumosScreen(
                     )
 
                     OutlinedTextField(
+                        value = cantidad,
+                        onValueChange = { valor ->
+                            if (valor.all { it.isDigit() }) cantidad = valor
+                        },
+                        label = { Text("Cantidad disponible") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+
+                    OutlinedTextField(
                         value = descripcion,
                         onValueChange = { descripcion = it },
                         label = { Text("Descripción") },
@@ -553,15 +564,17 @@ fun ProductosInsumosScreen(
                         val nombreLimpio = nombre.trim()
                         val categoriaLimpia = categoria.trim()
                         val descripcionLimpia = descripcion.trim()
+                        val cantidadNumero = cantidad.toIntOrNull()
 
                         if (
                             codigoLimpio.isEmpty() ||
                             nombreLimpio.isEmpty() ||
                             categoriaLimpia.isEmpty() ||
-                            descripcionLimpia.isEmpty()
+                            descripcionLimpia.isEmpty() ||
+                            cantidadNumero == null || cantidadNumero < 0
                         ) {
                             mensajeFormulario =
-                                "Completa todos los campos."
+                                "Completa los campos e ingresa una cantidad válida (0 o más)."
                         } else {
 
                             guardandoProducto = true
@@ -575,7 +588,8 @@ fun ProductosInsumosScreen(
                                             nombre = nombreLimpio,
                                             tipo = tipo,
                                             categoria = categoriaLimpia,
-                                            descripcion = descripcionLimpia
+                                            descripcion = descripcionLimpia,
+                                            cantidad = cantidadNumero
                                         )
                                     )
 
@@ -716,7 +730,6 @@ fun ProductosInsumosScreen(
         )
     }
 
-
     // FORMULARIO PARA EDITAR PRODUCTOS E INSUMOS
     productoParaEditar?.let { articulo ->
 
@@ -734,6 +747,9 @@ fun ProductosInsumosScreen(
         }
         var descripcion by remember(articulo.idProducto) {
             mutableStateOf(articulo.descripcion)
+        }
+        var cantidad by remember(articulo.idProducto) {
+            mutableStateOf(articulo.cantidad.toString())
         }
         var errorEditar by remember(articulo.idProducto) {
             mutableStateOf("")
@@ -798,6 +814,16 @@ fun ProductosInsumosScreen(
                     )
 
                     OutlinedTextField(
+                        value = cantidad,
+                        onValueChange = { valor ->
+                            if (valor.all { it.isDigit() }) cantidad = valor
+                        },
+                        label = { Text("Cantidad disponible") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+
+                    OutlinedTextField(
                         value = descripcion,
                         onValueChange = { descripcion = it },
                         label = { Text("Descripción") },
@@ -820,14 +846,16 @@ fun ProductosInsumosScreen(
                         val nombreLimpio = nombre.trim()
                         val categoriaLimpia = categoria.trim()
                         val descripcionLimpia = descripcion.trim()
+                        val cantidadNumero = cantidad.toIntOrNull()
 
                         if (
                             codigoLimpio.isEmpty() ||
                             nombreLimpio.isEmpty() ||
                             categoriaLimpia.isEmpty() ||
-                            descripcionLimpia.isEmpty()
+                            descripcionLimpia.isEmpty() ||
+                            cantidadNumero == null || cantidadNumero < 0
                         ) {
-                            errorEditar = "Completa todos los campos."
+                            errorEditar = "Completa los campos e ingresa una cantidad válida (0 o más)."
                         } else {
                             guardandoEdicion = true
                             errorEditar = ""
@@ -846,7 +874,8 @@ fun ProductosInsumosScreen(
                                                 nombre = nombreLimpio,
                                                 tipo = tipo,
                                                 categoria = categoriaLimpia,
-                                                descripcion = descripcionLimpia
+                                                descripcion = descripcionLimpia,
+                                                cantidad = cantidadNumero
                                             )
                                         )
 
@@ -978,6 +1007,15 @@ private fun TarjetaArticulo(
                 text = "${articulo.tipo} · ${articulo.categoria}",
                 color = GrisCatalogo,
                 fontSize = 12.sp
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Cantidad disponible: ${articulo.cantidad}",
+                color = NegroCatalogo,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
             )
 
             Spacer(modifier = Modifier.height(14.dp))
