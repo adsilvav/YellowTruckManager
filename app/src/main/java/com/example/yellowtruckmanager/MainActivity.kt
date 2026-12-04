@@ -1,7 +1,6 @@
 package com.example.yellowtruckmanager
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,11 @@ import androidx.compose.ui.Modifier
 import com.example.yellowtruckmanager.ui.screens.LoginScreen
 import com.example.yellowtruckmanager.ui.screens.MenuPrincipalScreen
 import com.example.yellowtruckmanager.ui.screens.ProductosInsumosScreen
+import com.example.yellowtruckmanager.ui.screens.RegistrarMantencionScreen
+import com.example.yellowtruckmanager.ui.screens.HistorialMantencionesScreen
+import com.example.yellowtruckmanager.ui.screens.DetalleMantencionScreen
 import com.example.yellowtruckmanager.ui.theme.YellowTruckManagerTheme
+import com.example.yellowtruckmanager.data.database.DatosPrueba
 
 class MainActivity : ComponentActivity() {
 
@@ -23,8 +26,18 @@ class MainActivity : ComponentActivity() {
 
             YellowTruckManagerTheme {
 
+                // CARGA TEMPORAL DE CAMIONES DE PRUEBA
+
+                LaunchedEffect(Unit) {
+                    DatosPrueba.cargarEquipos(this@MainActivity)
+                }
+
                 var pantallaActual by remember {
                     mutableStateOf("login")
+                }
+
+                var idMantencionSeleccionada by remember {
+                    mutableStateOf(0)
                 }
 
                 Surface(
@@ -34,7 +47,7 @@ class MainActivity : ComponentActivity() {
 
                     when (pantallaActual) {
 
-                        // PANTALLA DE INICIO DE SESIÓN
+                        // 1. INICIO DE SESIÓN
 
                         "login" -> {
 
@@ -45,7 +58,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // MENÚ PRINCIPAL
+                        // 2. MENÚ PRINCIPAL
 
                         "menu" -> {
 
@@ -56,21 +69,11 @@ class MainActivity : ComponentActivity() {
                                 },
 
                                 onRegistrarMantencion = {
-
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        "Registrar mantenciones",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    pantallaActual = "registrar"
                                 },
 
                                 onHistorial = {
-
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        "Historial de mantenciones",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    pantallaActual = "historial"
                                 },
 
                                 onCerrarSesion = {
@@ -79,13 +82,56 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // PRODUCTOS E INSUMOS
+                        // 3. PRODUCTOS E INSUMOS
 
                         "productos" -> {
 
                             ProductosInsumosScreen(
                                 onVolver = {
                                     pantallaActual = "menu"
+                                }
+                            )
+                        }
+
+                        // 4. REGISTRAR MANTENCIONES
+
+                        "registrar" -> {
+
+                            RegistrarMantencionScreen(
+                                onVolver = {
+                                    pantallaActual = "menu"
+                                }
+                            )
+                        }
+
+                        // 5. HISTORIAL DE MANTENCIONES
+
+                        "historial" -> {
+
+                            HistorialMantencionesScreen(
+
+                                onVolver = {
+                                    pantallaActual = "menu"
+                                },
+
+                                onVerDetalle = { idMantencion ->
+
+                                    idMantencionSeleccionada = idMantencion
+                                    pantallaActual = "detalle"
+                                }
+                            )
+                        }
+
+                        // 6. DETALLE DE MANTENCIÓN
+
+                        "detalle" -> {
+
+                            DetalleMantencionScreen(
+
+                                idMantencion = idMantencionSeleccionada,
+
+                                onVolver = {
+                                    pantallaActual = "historial"
                                 }
                             )
                         }

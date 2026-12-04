@@ -1,3 +1,4 @@
+
 package com.example.yellowtruckmanager.data.database
 
 import android.content.Context
@@ -17,7 +18,11 @@ object DatabaseProvider {
                 AppDatabase::class.java,
                 "yellowtruck_database"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4
+                )
                 .build()
 
             INSTANCE = instance
